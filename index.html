@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Threads — Cosmic Streetwear</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --void: #08060f;
+    --deep: #0d0a1a;
+    --nebula: #1a1030;
+    --purple: #6b4fff;
+    --violet: #9b6dff;
+    --cyan: #00e5ff;
+    --pink: #ff2d78;
+    --star: #ffffff;
+    --muted: rgba(255,255,255,0.45);
+    --border: rgba(107,79,255,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--star);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* STARS BACKGROUND */
+  .stars-bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(107,79,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,229,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(255,45,120,0.04) 0%, transparent 50%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .stars-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 40%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 70%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 75%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 85%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(2px 2px at 45% 30%, rgba(0,229,255,0.6) 0%, transparent 100%),
+      radial-gradient(2px 2px at 75% 60%, rgba(107,79,255,0.6) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 20% 90%, rgba(255,45,120,0.5) 0%, transparent 100%);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(8,6,15,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--cyan);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--purple);
+    color: var(--violet);
+    padding: 10px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .nav-cta:hover {
+    background: var(--purple);
+    color: white;
+    box-shadow: 0 0 30px rgba(107,79,255,0.4);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 48px 80px;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-title .line1 {
+    display: block;
+    background: linear-gradient(135deg, #ffffff 40%, rgba(255,255,255,0.6));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 480px;
+    line-height: 1.6;
+    margin: 32px auto;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: white;
+    border: none;
+    padding: 16px 36px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+    box-shadow: 0 8px 40px rgba(107,79,255,0.4);
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 50px rgba(107,79,255,0.6);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 16px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: color 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost:hover { color: white; }
+  .btn-ghost::before {
+    content: '→';
+    font-size: 16px;
+  }
+
+  /* SCROLLING TICKER */
+  .ticker {
+    width: 100%;
+    overflow: hidden;
+    background: var(--purple);
+    padding: 12px 0;
+    position: relative;
+    z-index: 1;
+  }
+  .ticker-inner {
+    display: flex;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    display: inline-flex; align-items: center; gap: 24px;
+    padding: 0 32px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.9);
+  }
+  .ticker-dot {
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* PRODUCT SECTION */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 48px;
+  }
+
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 60px;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .product-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--deep);
+    cursor: pointer;
+  }
+
+  .product-img-wrap {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    background: linear-gradient(135deg, #0d0a1a, #1a1030);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 20px;
+    transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+    filter: drop-shadow(0 20px 60px rgba(107,79,255,0.3));
+    flex-shrink: 0;
+  }
+
+  .product-card:hover .product-img-wrap img {
+    transform: scale(1.05);
+  }
+
+  .product-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,6,15,0.9) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex; align-items: flex-end;
+    padding: 32px;
+  }
+  .product-card:hover .product-overlay { opacity: 1; }
+
+  .overlay-btn {
+    background: var(--cyan);
+    color: var(--void);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    font-weight: 700;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .overlay-btn:hover { background: white; }
+
+  .product-info {
+    padding: 24px 28px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+
+  .product-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* FEATURE STRIP */
+  .features {
+    position: relative;
+    z-index: 1;
+    padding: 80px 48px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feature-item {
+    background: var(--void);
+    padding: 40px 32px;
+    transition: background 0.3s;
+  }
+  .feature-item:hover { background: var(--deep); }
+
+  .feature-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .feature-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* HOW IT WORKS */
+  .how {
+    position: relative;
+    z-index: 1;
+    padding: 100px 48px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-top: 72px;
+    position: relative;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 32px; left: 15%; right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), var(--purple), transparent);
+  }
+
+  .step {
+    text-align: center;
+  }
+
+  .step-num {
+    width: 64px; height: 64px;
+    border: 1px solid var(--purple);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    background: var(--deep);
+    box-shadow: 0 0 40px rgba(107,79,255,0.2);
+    position: relative;
+  }
+
+  .step-num::after {
+    content: '';
+    position: absolute; inset: -6px;
+    border: 1px solid rgba(107,79,255,0.2);
+    border-radius: 50%;
+  }
+
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: var(--violet);
+  }
+
+  .step-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    position: relative;
+    z-index: 1;
+    padding: 120px 48px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(107,79,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 110px);
+    line-height: 0.95;
+    margin-bottom: 32px;
+  }
+
+  .cta-title span {
+    display: block;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cta-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 400px;
+    margin: 0 auto 48px;
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 60px 48px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+  }
+
+  .footer-brand .nav-logo {
+    display: inline-block;
+    margin-bottom: 16px;
+    font-size: 24px;
+  }
+
+  .footer-brand p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 280px;
+    font-weight: 300;
+  }
+
+  .footer-col h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul a {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: white; }
+
+  .footer-bottom {
+    position: relative;
+    z-index: 1;
+    padding: 24px 48px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.25);
+  }
+
+  .printify-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .printify-badge span {
+    color: var(--cyan);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(8,6,15,0.95);
+    backdrop-filter: blur(20px);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    width: 900px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-img {
+    background: linear-gradient(135deg, #0d0a1a, #1a1030);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px;
+    min-height: 400px;
+  }
+  .modal-img img {
+    max-width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    filter: drop-shadow(0 20px 60px rgba(107,79,255,0.4));
+  }
+
+  .modal-body { padding: 48px 40px; }
+
+  .modal-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 16px;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .modal-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+  }
+
+  .modal-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  .size-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .sizes {
+    display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap;
+  }
+
+  .size-btn {
+    width: 44px; height: 44px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .size-btn:hover, .size-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,229,255,0.05);
+  }
+
+  .modal-add {
+    width: 100%;
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: white;
+    border: none;
+    padding: 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 40px rgba(107,79,255,0.3);
+  }
+  .modal-add:hover { box-shadow: 0 12px 50px rgba(107,79,255,0.5); }
+
+  .modal-printify {
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 36px; height: 36px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 18px;
+    cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { border-color: var(--pink); color: var(--pink); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .product-badge {
+    position: absolute; top: 14px; left: 14px;
+    background: var(--cyan);
+    color: var(--void);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    font-weight: 700;
+    z-index: 2;
+  }
+  .product-badge.hot { background: var(--pink); color: white; }
+  .product-badge.soon {
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--purple); }
+
+  /* GLOW LINE */
+  .glow-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), var(--purple), transparent);
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 40px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--deep);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    padding: 14px 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 9000;
+    transition: transform 0.3s;
+    box-shadow: 0 8px 40px rgba(0,229,255,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .section { padding: 60px 24px; }
+    .product-grid { grid-template-columns: 1fr; }
+    .product-card:first-child { grid-column: span 1; }
+    .features { grid-template-columns: 1fr 1fr; padding: 40px 24px; }
+    .steps { grid-template-columns: 1fr; }
+    .steps::before { display: none; }
+    footer { grid-template-columns: 1fr 1fr; }
+    .modal { grid-template-columns: 1fr; }
+    .modal-img { min-height: 250px; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars-bg"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;">
+        <div id="modalImg" style="display:flex;align-items:center;justify-content:center;width:100%;max-height:310px;overflow:hidden;"></div>
+        <div id="modalGallery" style="display:none;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px;"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p class="modal-tag">Virtual Threads Collection</p>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-price" id="modalPrice"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <p class="size-label">Select Size</p>
+      <div class="sizes">
+        <button class="size-btn active" onclick="selectSize(this)">XS</button>
+        <button class="size-btn" onclick="selectSize(this)">S</button>
+        <button class="size-btn" onclick="selectSize(this)">M</button>
+        <button class="size-btn" onclick="selectSize(this)">L</button>
+        <button class="size-btn" onclick="selectSize(this)">XL</button>
+        <button class="size-btn" onclick="selectSize(this)">2XL</button>
+      </div>
+      <button class="modal-add" onclick="addToCart()">Add to Cart — Order via Printify</button>
+      <p class="modal-printify">Printed & shipped on demand · Powered by Printify</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Added to cart ✓</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Virtual Threads</a>
+  <ul class="nav-links">
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div style="display:flex;gap:12px;align-items:center;">
+    <!-- Admin link hidden - accessible via /admin URL only -->
+    <a href="#shop" class="nav-cta">Shop Now</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">▸ Limited Drop — Print On Demand</p>
+  <h1 class="hero-title">
+    <span class="line1" id="heroTitle1">Wear the</span>
+    <span class="line2" id="heroTitle2">Cosmos</span>
+  </h1>
+  <p class="hero-sub" id="heroSub">Galaxy-grade streetwear made to order. Every piece is unique, every thread connects you to something beyond.</p>
+  <div class="hero-actions">
+    <a href="#shop" class="btn-primary">Explore the Drop</a>
+    <a href="#how" class="btn-ghost">How It Works</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Print On Demand <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Powered by Printify <span class="ticker-dot"></span></span>
+    <span class="ticker-item">No Minimums <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Ships Worldwide <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Cosmic Streetwear <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Limited Drops <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Print On Demand <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Powered by Printify <span class="ticker-dot"></span></span>
+    <span class="ticker-item">No Minimums <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Ships Worldwide <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Cosmic Streetwear <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Limited Drops <span class="ticker-dot"></span></span>
+  </div>
+</div>
+
+<div class="glow-line"></div>
+
+<!-- SHOP -->
+<section class="section" id="shop">
+  <div class="section-header">
+    <div>
+      <p class="section-label">▸ Current Drop</p>
+      <h2 class="section-title">The Collection</h2>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;" id="productCount">6 Products · POD</div>
+  </div>
+  <div class="product-grid" id="productGrid">
+  </div>
+</section>
+
+
+<div class="glow-line"></div>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feature-item">
+    <span class="feature-icon">◈</span>
+    <div class="feature-name">Print On Demand</div>
+    <p class="feature-desc">Every order is printed fresh—no dead stock, no waste. Your tee is made after you place it.</p>
+  </div>
+  <div class="feature-item">
+    <span class="feature-icon">◉</span>
+    <div class="feature-name">Printify Powered</div>
+    <p class="feature-desc">Fulfilled through Printify's global network of vetted print partners for consistent quality.</p>
+  </div>
+  <div class="feature-item">
+    <span class="feature-icon">◎</span>
+    <div class="feature-name">Ships Worldwide</div>
+    <p class="feature-desc">From your screen to your closet, anywhere on Earth. Tracked shipping on every order.</p>
+  </div>
+  <div class="feature-item">
+    <span class="feature-icon">◬</span>
+    <div class="feature-name">Zero Minimums</div>
+    <p class="feature-desc">Order one, order a hundred. No MOQ means you only pay for what you actually want.</p>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how section" id="how">
+  <div style="text-align:center;">
+    <p class="section-label" style="text-align:center;">▸ The Process</p>
+    <h2 class="section-title" style="font-size:clamp(42px,6vw,80px);">How It Works</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Choose Your Piece</div>
+      <p class="step-desc">Browse the current drop. Select your size. Each item is a limited cosmic edition.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">We Print It Fresh</div>
+      <p class="step-desc">Your order goes straight to Printify. A print partner crafts your tee using DTG or screen print tech.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Delivered to You</div>
+      <p class="step-desc">Your piece ships directly to your door. Tracked. Packaged. Ready to wear to another dimension.</p>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- CTA -->
+<section class="cta-section" id="about">
+  <p class="section-label">▸ The Philosophy</p>
+  <h2 class="cta-title">
+    Fashion from<br>
+    <span>Beyond</span>
+  </h2>
+  <p class="cta-sub">Virtual Threads exists at the intersection of cosmic art and streetwear. No physical inventory. No limits. Just drops.</p>
+  <a href="#shop" class="btn-primary">Get the Drop</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo">Virtual Threads</a>
+    <p>Cosmic streetwear printed on demand. Made when you want it. Shipped where you need it.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Shop</h4>
+    <ul>
+      <li><a href="#shop">All Products</a></li>
+      <li><a href="#shop">New Drops</a></li>
+      <li><a href="#shop">Best Sellers</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Info</h4>
+    <ul>
+      <li><a href="#">Sizing Guide</a></li>
+      <li><a href="#">Shipping FAQ</a></li>
+      <li><a href="#">Returns</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Connect</h4>
+    <ul>
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">TikTok</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <span>© 2026 Virtual Threads. All rights reserved.</span>
+  <div class="printify-badge">Fulfilled by <span>Printify</span> Print-on-Demand</div>
+</div>
+
+<script>
+
+// ============================================================
+// PRODUCT DATA STORE — all site content lives here
+// ============================================================
+const STORE = {
+  siteName: 'Virtual Threads',
+  heroTitle1: 'Wear the',
+  heroTitle2: 'Cosmos',
+  heroSub: 'Galaxy-grade streetwear made to order. Every piece is unique, every thread connects you to something beyond.',
+  products: [
+    {
+      id: 'galactic-rift-1',
+      name: 'Galactic Rift Tee Vol. I',
+      meta: 'Oversized · Drop-Shoulder · Purple',
+      price: '₹3,749',
+      badgeType: 'hot',
+      desc: 'A portal tears through the fabric—literally. This oversized drop-shoulder tee features a hand-crafted galactic rift graphic with glowing teal accents and cosmic depth. Front graphic · Chevron sleeve detail · Oversized silhouette.',
+      imgUrl: '',
+      svgId: 'svg1',
+      visible: true,
+      comingSoon: false
+    },
+    {
+      id: 'cosmic-portal-tee',
+      name: 'Cosmic Portal Tee Vol. II',
+      meta: 'Oversized · Boxy Fit · Purple',
+      price: '₹3,749',
+      badge: 'Featured',
+      badgeType: '',
+      desc: 'Same universe, different frequency. The Cosmic Portal Tee features the rift graphic in a refined scale with tighter spiral and deeper nebula tones. Front graphic · Chevron sleeves · Boxy oversized fit.',
+      imgUrl: '',
+      svgId: 'svg2',
+      visible: true,
+      comingSoon: false
+    },
+    {
+      id: 'void-sigil-tee',
+      name: 'Void Sigil Tee',
+      meta: 'Back Print · Oversized · Sigil',
+      price: '₹3,749',
+      badge: 'Best Seller',
+      badgeType: 'hot',
+      desc: 'The back tells the story. A bold arcane sigil dominates the rear of this oversized tee—part symbol, part statement. Back-print graphic · Arcane monogram · Oversized silhouette.',
+      imgUrl: '',
+      svgId: 'svg3',
+      visible: true,
+      comingSoon: false
+    },
+    {
+      id: 'rift-bundle',
+      name: 'Galactic Rift Bundle',
+      meta: 'Vol. I + Vol. II · Save $9.98',
+      price: '₹6,649',
+      badge: 'Bundle',
+      badgeType: '',
+      desc: 'Get both Galactic Rift volumes at a bundle price. Two oversized tees, two frequencies, one cosmic collection. Includes Vol. I and Vol. II front-print tees.',
+      imgUrl: '',
+      svgId: 'svg4',
+      visible: true,
+      comingSoon: false
+    },
+    {
+      id: 'full-collection',
+      name: 'Full Collection Set',
+      meta: 'All 3 Tees · Save $24.98',
+      price: '₹9,149',
+      badge: 'Best Value',
+      badgeType: 'hot',
+      desc: 'The complete Virtual Threads debut drop. All three oversized tees—two front-print galaxy rips and the back-print Void Sigil. One universe. One price.',
+      imgUrl: '',
+      svgId: 'svg5',
+      visible: true,
+      comingSoon: false
+    },
+    {
+      id: 'nebula-hoodie',
+      name: 'Nebula Rift Hoodie',
+      meta: 'Heavyweight Fleece · Q2 2026',
+      price: 'TBA',
+      badge: 'Coming Soon',
+      badgeType: 'soon',
+      desc: 'The hoodie drop is coming. Same galactic rift energy, now in heavyweight fleece with kangaroo pocket and embroidered chevron cuffs.',
+      imgUrl: '',
+      svgId: 'svg6',
+      visible: true,
+      comingSoon: true
+    }
+  ]
+};
+
+// Save/load from localStorage
+function saveStore() { localStorage.setItem('vt_store', JSON.stringify(STORE)); }
+function loadStore() {
+  const saved = localStorage.getItem('vt_store');
+  if (saved) {
+    const data = JSON.parse(saved);
+    Object.assign(STORE, data);
+  }
+}
+
+// ============================================================
+// SVG DESIGNS — stored by svgId
+// ============================================================
+const SVG_DESIGNS = {
+  svg1: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><defs><radialGradient id="g1core" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00e5ff" stop-opacity="0.9"/><stop offset="30%" stop-color="#6b4fff" stop-opacity="0.7"/><stop offset="70%" stop-color="#1a0535" stop-opacity="0.9"/><stop offset="100%" stop-color="#08060f" stop-opacity="1"/></radialGradient><radialGradient id="g1glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00e5ff" stop-opacity="0.4"/><stop offset="100%" stop-color="#6b4fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="#08060f"/><circle cx="40" cy="30" r="1" fill="white" opacity="0.7"/><circle cx="120" cy="15" r="1.5" fill="white" opacity="0.5"/><circle cx="200" cy="40" r="1" fill="white" opacity="0.8"/><circle cx="300" cy="20" r="1" fill="#00e5ff" opacity="0.6"/><circle cx="360" cy="50" r="1.5" fill="white" opacity="0.4"/><circle cx="80" cy="260" r="1" fill="white" opacity="0.6"/><circle cx="330" cy="270" r="1.5" fill="#9b6dff" opacity="0.7"/><circle cx="20" cy="180" r="1" fill="white" opacity="0.5"/><circle cx="380" cy="150" r="1" fill="white" opacity="0.8"/><circle cx="200" cy="150" r="110" fill="url(#g1glow)"/><path d="M200,150 Q240,110 260,90 Q270,80 265,70 Q260,60 250,65 Q235,75 220,100 Q210,120 200,150" fill="none" stroke="#9b6dff" stroke-width="18" stroke-linecap="round" opacity="0.25"/><path d="M200,150 Q160,190 140,210 Q130,220 135,230 Q140,240 150,235 Q165,225 180,200 Q190,180 200,150" fill="none" stroke="#9b6dff" stroke-width="18" stroke-linecap="round" opacity="0.25"/><path d="M200,150 Q240,170 265,185 Q280,195 285,205 Q285,215 275,215 Q260,210 240,195 Q220,178 200,150" fill="none" stroke="#6b4fff" stroke-width="14" stroke-linecap="round" opacity="0.3"/><path d="M200,150 Q160,130 135,115 Q120,105 115,95 Q115,85 125,85 Q140,90 160,105 Q180,122 200,150" fill="none" stroke="#6b4fff" stroke-width="14" stroke-linecap="round" opacity="0.3"/><path d="M200,150 Q230,120 248,100 Q256,88 250,80" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/><path d="M200,150 Q170,180 152,200 Q144,212 150,220" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/><path d="M200,150 Q230,165 255,180 Q268,190 270,202" fill="none" stroke="#ff2d78" stroke-width="2" stroke-linecap="round" opacity="0.6"/><path d="M200,150 Q170,135 145,120 Q132,112 130,100" fill="none" stroke="#ff2d78" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="200" cy="150" r="55" fill="url(#g1core)"/><circle cx="200" cy="150" r="22" fill="#00e5ff" opacity="0.15"/><circle cx="200" cy="150" r="10" fill="white" opacity="0.9"/><circle cx="200" cy="150" r="5" fill="white"/><circle cx="248" cy="100" r="2" fill="#00e5ff" opacity="0.9"/><circle cx="152" cy="200" r="2" fill="#00e5ff" opacity="0.9"/><circle cx="270" cy="202" r="1.5" fill="#ff2d78" opacity="0.8"/><circle cx="130" cy="100" r="1.5" fill="#ff2d78" opacity="0.8"/><circle cx="220" cy="80" r="1" fill="white" opacity="0.8"/><circle cx="175" cy="220" r="1" fill="white" opacity="0.8"/></svg>`,
+  svg2: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><defs><linearGradient id="g2hex" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6b4fff"/><stop offset="100%" stop-color="#ff2d78"/></linearGradient></defs><rect width="400" height="300" fill="#0a0718"/><line x1="0" y1="150" x2="400" y2="150" stroke="#6b4fff" stroke-width="0.5" opacity="0.2"/><line x1="200" y1="0" x2="200" y2="300" stroke="#6b4fff" stroke-width="0.5" opacity="0.2"/><polygon points="200,50 270,92 270,174 200,216 130,174 130,92" fill="none" stroke="#6b4fff" stroke-width="1.5" opacity="0.5"/><polygon points="200,35 285,83 285,179 200,227 115,179 115,83" fill="none" stroke="#9b6dff" stroke-width="0.8" opacity="0.3"/><polygon points="200,65 255,97 255,161 200,193 145,161 145,97" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.4"/><rect x="160" y="110" width="80" height="80" fill="none" stroke="#ff2d78" stroke-width="1.5" opacity="0.5" transform="rotate(45 200 150)"/><rect x="175" y="125" width="50" height="50" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.6" transform="rotate(45 200 150)"/><polygon points="200,80 220,112 180,112" fill="#6b4fff" opacity="0.4"/><polygon points="200,220 220,188 180,188" fill="#6b4fff" opacity="0.4"/><polygon points="135,150 167,130 167,170" fill="#ff2d78" opacity="0.3"/><polygon points="265,150 233,130 233,170" fill="#ff2d78" opacity="0.3"/><circle cx="200" cy="150" r="30" fill="none" stroke="url(#g2hex)" stroke-width="3"/><circle cx="200" cy="150" r="20" fill="#0a0718"/><circle cx="200" cy="150" r="12" fill="#6b4fff" opacity="0.5"/><circle cx="200" cy="150" r="6" fill="#00e5ff" opacity="0.9"/><line x1="200" y1="120" x2="200" y2="126" stroke="#00e5ff" stroke-width="2"/><line x1="200" y1="174" x2="200" y2="180" stroke="#00e5ff" stroke-width="2"/><line x1="170" y1="150" x2="176" y2="150" stroke="#00e5ff" stroke-width="2"/><line x1="224" y1="150" x2="230" y2="150" stroke="#00e5ff" stroke-width="2"/><circle cx="40" cy="40" r="1.5" fill="white" opacity="0.6"/><circle cx="360" cy="40" r="1.5" fill="white" opacity="0.6"/><circle cx="40" cy="260" r="1.5" fill="white" opacity="0.6"/><circle cx="360" cy="260" r="1.5" fill="white" opacity="0.6"/><path d="M90,130 L110,150 L90,170" fill="none" stroke="#9b6dff" stroke-width="1.5" opacity="0.6"/><path d="M310,130 L290,150 L310,170" fill="none" stroke="#9b6dff" stroke-width="1.5" opacity="0.6"/></svg>`,
+  svg3: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><rect width="400" height="300" fill="#06040e"/><circle cx="200" cy="150" r="110" fill="none" stroke="#6b4fff" stroke-width="0.8" opacity="0.4"/><circle cx="200" cy="150" r="100" fill="none" stroke="#9b6dff" stroke-width="0.4" opacity="0.3"/><line x1="200" y1="40" x2="200" y2="52" stroke="#9b6dff" stroke-width="2" opacity="0.8"/><line x1="200" y1="248" x2="200" y2="260" stroke="#9b6dff" stroke-width="2" opacity="0.8"/><line x1="90" y1="150" x2="102" y2="150" stroke="#9b6dff" stroke-width="2" opacity="0.8"/><line x1="298" y1="150" x2="310" y2="150" stroke="#9b6dff" stroke-width="2" opacity="0.8"/><line x1="122" y1="67" x2="130" y2="77" stroke="#9b6dff" stroke-width="1.5" opacity="0.5"/><line x1="270" y1="223" x2="278" y2="233" stroke="#9b6dff" stroke-width="1.5" opacity="0.5"/><line x1="278" y1="67" x2="270" y2="77" stroke="#9b6dff" stroke-width="1.5" opacity="0.5"/><line x1="130" y1="223" x2="122" y2="233" stroke="#9b6dff" stroke-width="1.5" opacity="0.5"/><polygon points="200,68 216,118 268,118 226,148 242,198 200,170 158,198 174,148 132,118 184,118" fill="none" stroke="#6b4fff" stroke-width="1.5" opacity="0.5"/><polygon points="200,88 248,168 152,168" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.6"/><polygon points="200,208 152,128 248,128" fill="none" stroke="#ff2d78" stroke-width="1" opacity="0.4"/><line x1="200" y1="88" x2="200" y2="212" stroke="#9b6dff" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/><line x1="162" y1="148" x2="238" y2="148" stroke="#9b6dff" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/><path d="M170,120 Q200,100 230,120" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/><path d="M170,180 Q200,200 230,180" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/><ellipse cx="200" cy="150" rx="22" ry="14" fill="#0d0a1a" stroke="#9b6dff" stroke-width="1.5"/><ellipse cx="200" cy="150" rx="8" ry="8" fill="#6b4fff" opacity="0.8"/><circle cx="200" cy="150" r="4" fill="#00e5ff" opacity="0.95"/><circle cx="200" cy="150" r="1.5" fill="white"/><circle cx="50" cy="40" r="1" fill="white" opacity="0.5"/><circle cx="350" cy="50" r="1.5" fill="white" opacity="0.4"/><circle cx="70" cy="250" r="1" fill="#9b6dff" opacity="0.6"/><circle cx="340" cy="240" r="1" fill="white" opacity="0.5"/></svg>`,
+  svg4: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><rect width="400" height="300" fill="#070510"/><rect x="0" y="55" width="400" height="4" fill="#00e5ff" opacity="0.15"/><rect x="0" y="102" width="400" height="2" fill="#ff2d78" opacity="0.2"/><rect x="0" y="178" width="400" height="3" fill="#00e5ff" opacity="0.1"/><rect x="0" y="230" width="400" height="2" fill="#ff2d78" opacity="0.15"/><rect x="60" y="80" width="120" height="140" fill="#6b4fff" opacity="0.08"/><rect x="220" y="80" width="120" height="140" fill="#ff2d78" opacity="0.06"/><path d="M80,90 L100,70 L130,80 L150,70 L170,90 L155,95 L155,200 L95,200 L95,95 Z" fill="#0d2030" stroke="#00e5ff" stroke-width="1.5" opacity="0.85"/><path d="M95,140 L155,140 L155,148 L100,143 L95,148 Z" fill="#00e5ff" opacity="0.2"/><rect x="95" y="152" width="60" height="3" fill="#00e5ff" opacity="0.15" transform="translate(-8,0)"/><circle cx="125" cy="148" r="16" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.6"/><circle cx="125" cy="148" r="6" fill="#00e5ff" opacity="0.3"/><circle cx="125" cy="148" r="2.5" fill="#00e5ff" opacity="0.9"/><path d="M230,90 L250,70 L280,80 L300,70 L320,90 L305,95 L305,200 L245,200 L245,95 Z" fill="#1a0820" stroke="#ff2d78" stroke-width="1.5" opacity="0.85"/><rect x="245" y="138" width="60" height="4" fill="#ff2d78" opacity="0.2" transform="translate(6,0)"/><rect x="245" y="155" width="60" height="2" fill="#ff2d78" opacity="0.12"/><polygon points="275,134 289,142 289,158 275,166 261,158 261,142" fill="none" stroke="#ff2d78" stroke-width="1.2" opacity="0.7"/><circle cx="275" cy="150" r="4" fill="#ff2d78" opacity="0.5"/><line x1="200" y1="60" x2="200" y2="240" stroke="white" stroke-width="0.5" opacity="0.15" stroke-dasharray="3 5"/><text x="125" y="215" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="9" opacity="0.7" letter-spacing="2">VOL.I</text><text x="275" y="215" text-anchor="middle" fill="#ff2d78" font-family="monospace" font-size="9" opacity="0.7" letter-spacing="2">VOL.II</text><path d="M15,15 L15,35 M15,15 L35,15" fill="none" stroke="#6b4fff" stroke-width="1.5" opacity="0.5"/><path d="M385,15 L385,35 M385,15 L365,15" fill="none" stroke="#6b4fff" stroke-width="1.5" opacity="0.5"/><path d="M15,285 L15,265 M15,285 L35,285" fill="none" stroke="#6b4fff" stroke-width="1.5" opacity="0.5"/><path d="M385,285 L385,265 M385,285 L365,285" fill="none" stroke="#6b4fff" stroke-width="1.5" opacity="0.5"/></svg>`,
+  svg5: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><defs><radialGradient id="g5neb1" cx="30%" cy="40%" r="50%"><stop offset="0%" stop-color="#ff2d78" stop-opacity="0.35"/><stop offset="100%" stop-color="#ff2d78" stop-opacity="0"/></radialGradient><radialGradient id="g5neb2" cx="70%" cy="60%" r="50%"><stop offset="0%" stop-color="#6b4fff" stop-opacity="0.4"/><stop offset="100%" stop-color="#6b4fff" stop-opacity="0"/></radialGradient><radialGradient id="g5neb3" cx="50%" cy="30%" r="40%"><stop offset="0%" stop-color="#00e5ff" stop-opacity="0.25"/><stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="#05030d"/><ellipse cx="120" cy="120" rx="120" ry="100" fill="url(#g5neb1)"/><ellipse cx="280" cy="180" rx="140" ry="110" fill="url(#g5neb2)"/><ellipse cx="200" cy="90" rx="100" ry="80" fill="url(#g5neb3)"/><circle cx="30" cy="20" r="1" fill="white" opacity="0.8"/><circle cx="80" cy="50" r="1.5" fill="white" opacity="0.6"/><circle cx="150" cy="25" r="1" fill="#00e5ff" opacity="0.7"/><circle cx="220" cy="15" r="1" fill="white" opacity="0.5"/><circle cx="290" cy="35" r="1.5" fill="white" opacity="0.9"/><circle cx="360" cy="20" r="1" fill="#9b6dff" opacity="0.7"/><circle cx="40" cy="100" r="1" fill="white" opacity="0.4"/><circle cx="100" cy="170" r="1.5" fill="#ff2d78" opacity="0.6"/><circle cx="180" cy="200" r="1" fill="white" opacity="0.7"/><circle cx="250" cy="240" r="1.5" fill="#00e5ff" opacity="0.5"/><circle cx="320" cy="260" r="1" fill="white" opacity="0.8"/><circle cx="370" cy="200" r="1.5" fill="white" opacity="0.6"/><path d="M90,80 L108,62 L132,72 L148,62 L166,80 L153,85 L153,185 L103,185 L103,85 Z" fill="#1a0535" stroke="#9b6dff" stroke-width="1" opacity="0.7"/><path d="M150,85 L170,65 L196,76 L214,65 L234,85 L220,91 L220,196 L164,196 L164,91 Z" fill="#0d0a1a" stroke="#6b4fff" stroke-width="1.5" opacity="0.9"/><path d="M215,78 L237,57 L265,68 L285,57 L307,78 L292,84 L292,192 L230,192 L230,84 Z" fill="#120b2a" stroke="#00e5ff" stroke-width="2" opacity="1"/><circle cx="261" cy="138" r="20" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.5"/><path d="M261,138 Q271,128 276,120" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/><path d="M261,138 Q251,148 246,156" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/><circle cx="261" cy="138" r="5" fill="#00e5ff" opacity="0.6"/><circle cx="261" cy="138" r="2" fill="white"/><rect x="155" y="208" width="90" height="18" rx="3" fill="#6b4fff" opacity="0.6"/><text x="200" y="221" text-anchor="middle" fill="white" font-family="monospace" font-size="9" letter-spacing="2" opacity="0.9">3 PIECE SET</text></svg>`,
+  svg6: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;filter:saturate(0.3) brightness(0.7);"><rect width="400" height="300" fill="#080610"/><rect x="0" y="44" width="400" height="2" fill="#9b6dff" opacity="0.3"/><rect x="0" y="98" width="280" height="1" fill="#00e5ff" opacity="0.2"/><rect x="120" y="155" width="400" height="2" fill="#ff2d78" opacity="0.2"/><rect x="0" y="210" width="350" height="1" fill="#9b6dff" opacity="0.15"/><path d="M120,75 L145,55 L170,65 Q185,45 200,42 Q215,45 230,65 L255,55 L280,75 L265,90 L255,85 L250,95 L250,230 L150,230 L150,95 L145,85 L135,90 Z" fill="#0f0c20" stroke="#6b4fff" stroke-width="1.5" opacity="0.8"/><path d="M170,65 Q185,80 200,82 Q215,80 230,65" fill="none" stroke="#9b6dff" stroke-width="1.5" opacity="0.6"/><rect x="168" y="168" width="64" height="45" rx="4" fill="none" stroke="#6b4fff" stroke-width="1" opacity="0.5"/><line x1="200" y1="168" x2="200" y2="213" stroke="#6b4fff" stroke-width="0.8" opacity="0.4"/><path d="M185,118 L200,105 L215,118 L208,132 L192,132 Z" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/><circle cx="200" cy="122" r="5" fill="#6b4fff" opacity="0.5"/><circle cx="200" cy="122" r="2" fill="#00e5ff" opacity="0.8"/><path d="M135,170 L143,180 L135,190" fill="none" stroke="#9b6dff" stroke-width="2" opacity="0.6"/><path d="M265,170 L257,180 L265,190" fill="none" stroke="#9b6dff" stroke-width="2" opacity="0.6"/><rect x="150" y="140" width="100" height="3" fill="#00e5ff" opacity="0.15" transform="translate(5,0)"/><rect x="155" y="242" width="90" height="16" rx="3" fill="#1a1030" stroke="#6b4fff" stroke-width="1" opacity="0.7"/><text x="200" y="254" text-anchor="middle" fill="#9b6dff" font-family="monospace" font-size="8" letter-spacing="2" opacity="0.8">Q2 2026</text><circle cx="50" cy="30" r="1" fill="white" opacity="0.4"/><circle cx="340" cy="50" r="1.5" fill="white" opacity="0.3"/><circle cx="370" cy="260" r="1" fill="white" opacity="0.4"/></svg>`
+};
+
+// ============================================================
+// RENDER PRODUCTS
+// ============================================================
+function getProductVisual(p) {
+  if (p.imgUrl) {
+    const urls = p.imgUrl.split(',').map(s => s.trim()).filter(Boolean);
+    if (urls.length) return `<img src="${urls[0]}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;padding:20px;">`;
+  }
+  return SVG_DESIGNS[p.svgId] || SVG_DESIGNS.svg1;
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const countEl = document.getElementById('productCount');
+  const visible = STORE.products.filter(p => p.visible);
+  countEl.textContent = visible.length + ' Products · POD';
+  grid.innerHTML = visible.map(p => `
+    <div class="product-card" onclick="openModal('${p.id}')" style="${p.comingSoon ? 'opacity:0.75' : ''}">
+      <div class="product-img-wrap">
+        <span class="product-badge ${p.badgeType}">${p.badge}</span>
+        ${getProductVisual(p)}
+        <div class="product-overlay"><span class="overlay-btn">${p.comingSoon ? 'Notify Me' : 'Quick View'}</span></div>
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-meta">${p.meta}</div>
+        </div>
+        <div class="product-price" style="${p.comingSoon ? 'font-size:18px;color:var(--muted)' : ''}">${p.price}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // re-attach scroll animations
+  document.querySelectorAll('.product-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+}
+
+function applyHeroContent() {
+  document.getElementById('heroTitle1').textContent = STORE.heroTitle1;
+  document.getElementById('heroTitle2').textContent = STORE.heroTitle2;
+  document.getElementById('heroSub').textContent = STORE.heroSub;
+  document.querySelectorAll('.nav-logo, .footer-logo').forEach(el => el.textContent = STORE.siteName);
+  document.title = STORE.siteName + ' — Cosmic Streetwear';
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+let currentProduct = {};
+function openModal(id) {
+  const p = STORE.products.find(x => x.id === id);
+  if (!p) return;
+  currentProduct = p;
+  const img = document.getElementById('modalImg');
+  const galleryEl = document.getElementById('modalGallery');
+  img.innerHTML = '';
+  galleryEl.innerHTML = '';
+
+  const urls = (p.imgUrl || '').split(',').map(s => s.trim()).filter(Boolean);
+
+  if (urls.length > 0) {
+    // Show first image large
+    img.innerHTML = `<img id="modalMainImg" src="${urls[0]}" alt="${p.name}" style="max-width:100%;max-height:350px;object-fit:contain;transition:opacity 0.3s;">`;
+    // Show thumbnails if multiple
+    if (urls.length > 1) {
+      galleryEl.style.display = 'flex';
+      galleryEl.innerHTML = urls.map((u, i) => `
+        <img src="${u}" onclick="switchModalImg('${u}', this)"
+          style="width:56px;height:56px;object-fit:contain;border:2px solid ${i===0?'var(--cyan)':'rgba(107,79,255,0.3)'};background:#08060f;padding:3px;cursor:pointer;transition:border-color 0.2s;">`
+      ).join('');
+    } else {
+      galleryEl.style.display = 'none';
+    }
+  } else {
+    galleryEl.style.display = 'none';
+    img.innerHTML = SVG_DESIGNS[p.svgId] || SVG_DESIGNS.svg1;
+    const svg = img.querySelector('svg');
+    if (svg) svg.style.maxHeight = '350px';
+  }
+
+  document.getElementById('modalTitle').textContent = p.name;
+  document.getElementById('modalPrice').textContent = p.price;
+  document.getElementById('modalDesc').textContent = p.desc;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function switchModalImg(url, thumb) {
+  const main = document.getElementById('modalMainImg');
+  if (main) { main.style.opacity = '0'; setTimeout(() => { main.src = url; main.style.opacity = '1'; }, 150); }
+  document.querySelectorAll('#modalGallery img').forEach(t => t.style.borderColor = 'rgba(107,79,255,0.3)');
+  thumb.style.borderColor = 'var(--cyan)';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+function selectSize(btn) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function addToCart() {
+  closeModal();
+  const toast = document.getElementById('toast');
+  toast.textContent = `${currentProduct.name} added ✓`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// SCROLL ANIMATIONS
+// ============================================================
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.step, .feature-item').forEach(el => {
+  el.style.opacity = '0'; el.style.transform = 'translateY(30px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+const ADMIN_PASSWORD = 'aura@inaam';
+let adminAuthenticated = false;
+
+// Route detection
+function checkRoute() {
+  if (window.location.hash === '#/admin' || window.location.pathname.endsWith('/admin')) {
+    showAdminPanel();
+  }
+}
+window.addEventListener('hashchange', checkRoute);
+// Also catch /admin typed in URL
+if (location.hash === '#/admin') showAdminPanel();
+
+function showAdminLogin() {
+  document.getElementById('adminOverlay').style.display = 'flex';
+  document.getElementById('adminLoginScreen').style.display = 'flex';
+  document.getElementById('adminDashboard').style.display = 'none';
+  document.body.style.overflow = 'hidden';
+}
+function showAdminPanel() {
+  document.getElementById('adminOverlay').style.display = 'flex';
+  if (adminAuthenticated) {
+    document.getElementById('adminLoginScreen').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    renderAdminProducts();
+  } else {
+    document.getElementById('adminLoginScreen').style.display = 'flex';
+    document.getElementById('adminDashboard').style.display = 'none';
+  }
+  document.body.style.overflow = 'hidden';
+}
+function closeAdmin() {
+  document.getElementById('adminOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+  if (location.hash === '#/admin') history.pushState('', '', location.pathname);
+}
+function adminLogin() {
+  const pw = document.getElementById('adminPwInput').value;
+  if (pw === ADMIN_PASSWORD) {
+    adminAuthenticated = true;
+    document.getElementById('adminLoginScreen').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    renderAdminProducts();
+    document.getElementById('adminLoginError').style.display = 'none';
+  } else {
+    document.getElementById('adminLoginError').style.display = 'block';
+    document.getElementById('adminPwInput').value = '';
+  }
+}
+document.getElementById('adminPwInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+
+// Admin tabs
+function showAdminTab(tab) {
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-pane').forEach(p => p.style.display = 'none');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('adminTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.display = 'block';
+}
+
+// Render admin product list
+function renderAdminProducts() {
+  const list = document.getElementById('adminProductList');
+  list.innerHTML = STORE.products.map((p, i) => {
+    const firstImg = (p.imgUrl || '').split(',').map(s => s.trim()).filter(Boolean)[0] || '';
+    const imgCount = (p.imgUrl || '').split(',').map(s => s.trim()).filter(Boolean).length;
+    return `
+    <div class="admin-product-row" id="apr_${i}">
+      <div class="apr-thumb" style="position:relative;">${firstImg ? `<img src="${firstImg}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:0.4;">◈</div>`}
+        ${imgCount > 1 ? `<div style="position:absolute;bottom:2px;right:2px;background:rgba(107,79,255,0.85);color:white;font-family:'Space Mono',monospace;font-size:8px;padding:1px 5px;border-radius:2px;">${imgCount}⚡</div>` : ''}
+      </div>
+      <div class="apr-info">
+        <div class="apr-name">${p.name}</div>
+        <div class="apr-meta">${p.meta} · ${p.price}${imgCount > 1 ? ` · <span style="color:#9b6dff;">${imgCount} photos</span>` : ''}</div>
+      </div>
+      <div class="apr-actions">
+        <button class="admin-btn" onclick="editProduct(${i})">Edit</button>
+        <button class="admin-btn danger" onclick="deleteProduct(${i})">Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Edit product
+let editingIdx = -1;
+function editProduct(idx) {
+  editingIdx = idx;
+  const p = STORE.products[idx];
+  document.getElementById('editProductTitle').textContent = 'Editing: ' + p.name;
+  document.getElementById('epName').value = p.name;
+  document.getElementById('epMeta').value = p.meta;
+  document.getElementById('epPrice').value = p.price;
+  document.getElementById('epBadge').value = p.badge;
+  document.getElementById('epBadgeType').value = p.badgeType;
+  document.getElementById('epDesc').value = p.desc;
+  document.getElementById('epImgUrl').value = p.imgUrl || '';
+  document.getElementById('epVisible').checked = p.visible;
+  document.getElementById('epComingSoon').checked = p.comingSoon;
+  document.getElementById('editProductModal').style.display = 'flex';
+  // Show current image previews
+  const wrap = document.getElementById('epImgPreviewWrap');
+  const urls = (p.imgUrl || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (urls.length) {
+    renderImgPreviews(urls);
+  } else {
+    wrap.innerHTML = `<span style="opacity:0.4;font-size:12px;font-family:'Space Mono',monospace;">Using SVG design</span>`;
+  }
+}
+function closeEditProduct() {
+  document.getElementById('editProductModal').style.display = 'none';
+  editingIdx = -1;
+}
+function saveProduct() {
+  if (editingIdx < 0) return;
+  const p = STORE.products[editingIdx];
+  p.name = document.getElementById('epName').value;
+  p.meta = document.getElementById('epMeta').value;
+  p.price = document.getElementById('epPrice').value;
+  p.badge = document.getElementById('epBadge').value;
+  p.badgeType = document.getElementById('epBadgeType').value;
+  p.desc = document.getElementById('epDesc').value;
+  p.imgUrl = document.getElementById('epImgUrl').value;
+  p.visible = document.getElementById('epVisible').checked;
+  p.comingSoon = document.getElementById('epComingSoon').checked;
+  saveStore();
+  renderProducts();       // live update storefront
+  renderAdminProducts();  // live update admin list
+  updateProductCount();   // live update count
+  closeEditProduct();
+  showAdminToast('✓ ' + p.name + ' updated live');
+}
+
+function updateProductCount() {
+  const visible = STORE.products.filter(p => p.visible);
+  const el = document.getElementById('productCount');
+  if (el) el.textContent = visible.length + ' Products · POD';
+  // also update admin header count
+  const adminCountEl = document.querySelector('#adminTabProducts .apr-meta, #adminTabProducts div[style*="productCount"]');
+  document.querySelectorAll('#adminTabProducts > div > div > div').forEach(el => {
+    if (el.textContent.includes('total')) el.textContent = STORE.products.length + ' total';
+  });
+}
+// Multiple image upload handler
+let pendingImgUrls = [];
+function handleMultiImgUpload(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  pendingImgUrls = [];
+  const reads = files.map(file => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ev => { pendingImgUrls.push(ev.target.result); resolve(); };
+    reader.readAsDataURL(file);
+  }));
+  Promise.all(reads).then(() => {
+    document.getElementById('epImgUrl').value = pendingImgUrls.join(',');
+    renderImgPreviews(pendingImgUrls);
+  });
+}
+function renderImgPreviews(urls) {
+  const wrap = document.getElementById('epImgPreviewWrap');
+  wrap.innerHTML = urls.map((u, i) => `
+    <div style="position:relative;display:inline-block;">
+      <img src="${u}" style="width:90px;height:70px;object-fit:contain;border:1px solid rgba(107,79,255,0.3);background:#08060f;padding:4px;">
+      <button onclick="removeImgPreview(${i})" style="position:absolute;top:-6px;right:-6px;background:#ff2d78;border:none;color:white;width:18px;height:18px;border-radius:50%;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>`).join('');
+}
+function removeImgPreview(idx) {
+  const urls = document.getElementById('epImgUrl').value.split(',').map(s => s.trim()).filter(Boolean);
+  urls.splice(idx, 1);
+  document.getElementById('epImgUrl').value = urls.join(',');
+  renderImgPreviews(urls);
+}
+function clearProductImage() {
+  document.getElementById('epImgUrl').value = '';
+  document.getElementById('epImgPreviewWrap').innerHTML = `<span style="opacity:0.4;font-size:12px;font-family:'Space Mono',monospace;">Using SVG design</span>`;
+}
+
+// Add product
+function addNewProduct() {
+  STORE.products.push({
+    id: 'product-' + Date.now(),
+    name: 'New Product',
+    meta: 'Style · Type · Color',
+    price: '₹999',
+    badge: 'New',
+    badgeType: 'hot',
+    desc: 'Product description here.',
+    imgUrl: '',
+    svgId: 'svg1',
+    visible: true,
+    comingSoon: false
+  });
+  saveStore();
+  renderProducts();
+  renderAdminProducts();
+  updateProductCount();
+  editProduct(STORE.products.length - 1);
+  showAdminToast('New product added');
+}
+function deleteProduct(idx) {
+  if (!confirm('Remove "' + STORE.products[idx].name + '"?')) return;
+  STORE.products.splice(idx, 1);
+  saveStore();
+  renderProducts();
+  renderAdminProducts();
+  updateProductCount();
+  showAdminToast('Product removed');
+}
+
+// Site settings save
+function saveSiteSettings() {
+  STORE.siteName = document.getElementById('settingsSiteName').value;
+  STORE.heroTitle1 = document.getElementById('settingsHero1').value;
+  STORE.heroTitle2 = document.getElementById('settingsHero2').value;
+  STORE.heroSub = document.getElementById('settingsHeroSub').value;
+  saveStore();
+  applyHeroContent(); // live updates hero + nav + title
+  showAdminToast('✓ Settings updated live');
+}
+function populateSettings() {
+  document.getElementById('settingsSiteName').value = STORE.siteName;
+  document.getElementById('settingsHero1').value = STORE.heroTitle1;
+  document.getElementById('settingsHero2').value = STORE.heroTitle2;
+  document.getElementById('settingsHeroSub').value = STORE.heroSub;
+}
+
+function showAdminToast(msg) {
+  const t = document.getElementById('adminToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+loadStore();
+applyHeroContent();
+renderProducts();
+updateProductCount();
+checkRoute();
+populateSettings();
+</script>
+
+<!-- ============================================================ -->
+<!-- ADMIN OVERLAY                                                 -->
+<!-- ============================================================ -->
+<div id="adminOverlay" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(5,3,12,0.97);backdrop-filter:blur(20px);overflow-y:auto;">
+
+  <!-- LOGIN SCREEN -->
+  <div id="adminLoginScreen" style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;">
+    <div style="width:100%;max-width:380px;background:#0d0a1a;border:1px solid rgba(107,79,255,0.3);padding:48px 40px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;background:linear-gradient(135deg,#9b6dff,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;">Admin Panel</div>
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:36px;">Virtual Threads</div>
+      <label style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:8px;">Password</label>
+      <input id="adminPwInput" type="password" placeholder="Enter password" style="width:100%;background:#08060f;border:1px solid rgba(107,79,255,0.3);color:white;padding:12px 16px;font-family:'Space Mono',monospace;font-size:13px;outline:none;margin-bottom:8px;">
+      <div id="adminLoginError" style="display:none;font-family:'Space Mono',monospace;font-size:10px;color:#ff2d78;margin-bottom:12px;letter-spacing:1px;">Incorrect password</div>
+      <button onclick="adminLogin()" style="width:100%;background:linear-gradient(135deg,#6b4fff,#9b6dff);color:white;border:none;padding:14px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-bottom:16px;">Enter</button>
+      <button onclick="closeAdmin()" style="width:100%;background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);padding:12px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">← Back to Site</button>
+      
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminDashboard" style="display:none;min-height:100vh;">
+    <!-- Admin Nav -->
+    <div style="position:sticky;top:0;z-index:10;background:#0d0a1a;border-bottom:1px solid rgba(107,79,255,0.25);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;">
+      <div style="display:flex;align-items:center;gap:24px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;background:linear-gradient(135deg,#9b6dff,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">VT Admin</div>
+        <div style="display:flex;gap:4px;">
+          <button class="admin-tab-btn active" data-tab="products" onclick="showAdminTab('products')" style="background:transparent;border:none;color:rgba(255,255,255,0.5);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;padding:8px 16px;border-bottom:2px solid transparent;">Products</button>
+          <button class="admin-tab-btn" data-tab="settings" onclick="showAdminTab('settings');populateSettings();" style="background:transparent;border:none;color:rgba(255,255,255,0.5);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;padding:8px 16px;border-bottom:2px solid transparent;">Site Settings</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <a href="#shop" onclick="closeAdmin()" style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4);text-decoration:none;">← View Site</a>
+        <button onclick="closeAdmin()" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.4);padding:8px 16px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;">Close</button>
+      </div>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div id="adminTabProducts" class="admin-tab-pane" style="display:block;padding:40px 32px;max-width:900px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;">
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;">Products</div>
+          <div style="font-family:'Space Mono',monospace;font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;margin-top:4px;">${STORE.products.length} total</div>
+        </div>
+        <button onclick="addNewProduct()" style="background:linear-gradient(135deg,#6b4fff,#9b6dff);color:white;border:none;padding:12px 24px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">+ Add Product</button>
+      </div>
+      <div id="adminProductList" style="display:flex;flex-direction:column;gap:2px;"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="adminTabSettings" class="admin-tab-pane" style="display:none;padding:40px 32px;max-width:700px;margin:0 auto;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:32px;">Site Settings</div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="admin-field">
+          <label>Site Name</label>
+          <input id="settingsSiteName" type="text">
+        </div>
+        <div class="admin-field">
+          <label>Hero Title Line 1</label>
+          <input id="settingsHero1" type="text">
+        </div>
+        <div class="admin-field">
+          <label>Hero Title Line 2 (gradient)</label>
+          <input id="settingsHero2" type="text">
+        </div>
+        <div class="admin-field">
+          <label>Hero Subtitle</label>
+          <textarea id="settingsHeroSub" rows="3"></textarea>
+        </div>
+        <button onclick="saveSiteSettings()" style="background:linear-gradient(135deg,#6b4fff,#9b6dff);color:white;border:none;padding:14px 28px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;align-self:flex-start;">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div id="editProductModal" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(5,3,12,0.95);align-items:center;justify-content:center;overflow-y:auto;padding:40px 20px;">
+  <div style="width:100%;max-width:600px;background:#0d0a1a;border:1px solid rgba(107,79,255,0.35);padding:40px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;">
+      <div id="editProductTitle" style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;">Edit Product</div>
+      <button onclick="closeEditProduct()" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);width:32px;height:32px;cursor:pointer;font-size:16px;">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="admin-field" style="grid-column:span 2;">
+        <label>Product Name</label>
+        <input id="epName" type="text">
+      </div>
+      <div class="admin-field">
+        <label>Price</label>
+        <input id="epPrice" type="text" placeholder="₹999.00">
+      </div>
+      <div class="admin-field">
+        <label>Meta / Subtitle</label>
+        <input id="epMeta" type="text" placeholder="Oversized · Purple">
+      </div>
+      <div class="admin-field">
+        <label>Badge Text</label>
+        <input id="epBadge" type="text" placeholder="New Drop">
+      </div>
+      <div class="admin-field">
+        <label>Badge Style</label>
+        <select id="epBadgeType">
+          <option value="">Default (cyan)</option>
+          <option value="hot">Hot (pink)</option>
+          <option value="soon">Coming Soon (outlined)</option>
+        </select>
+      </div>
+      <div class="admin-field" style="grid-column:span 2;">
+        <label>Description</label>
+        <textarea id="epDesc" rows="3"></textarea>
+      </div>
+      <div class="admin-field" style="grid-column:span 2;">
+        <label>Product Images (multiple allowed)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" id="epImgPreviewWrap"></div>
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:8px;letter-spacing:1px;text-transform:uppercase;">Upload from device (select multiple)</div>
+        <input type="file" accept="image/*" multiple onchange="handleMultiImgUpload(event)" style="font-family:'Space Mono',monospace;font-size:11px;color:rgba(255,255,255,0.6);width:100%;">
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:rgba(255,255,255,0.3);margin-top:8px;letter-spacing:1px;">OR paste image URL below (comma-separated for multiple)</div>
+        <input id="epImgUrl" type="text" placeholder="https://img1.jpg, https://img2.jpg or leave blank for SVG">
+        <button onclick="clearProductImage()" style="margin-top:8px;background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);padding:6px 14px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Clear Images (use SVG)</button>
+      </div>
+      <div class="admin-field" style="display:flex;align-items:center;gap:12px;">
+        <input id="epVisible" type="checkbox" style="width:16px;height:16px;accent-color:#6b4fff;">
+        <label style="margin-bottom:0;">Visible on site</label>
+      </div>
+      <div class="admin-field" style="display:flex;align-items:center;gap:12px;">
+        <input id="epComingSoon" type="checkbox" style="width:16px;height:16px;accent-color:#6b4fff;">
+        <label style="margin-bottom:0;">Coming Soon</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:28px;">
+      <button onclick="saveProduct()" style="flex:1;background:linear-gradient(135deg,#6b4fff,#9b6dff);color:white;border:none;padding:14px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Save Product</button>
+      <button onclick="closeEditProduct()" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.4);padding:14px 24px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminToast" style="position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(80px);background:#0d0a1a;border:1px solid #6b4fff;color:#9b6dff;padding:12px 24px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;z-index:9999;transition:transform 0.3s;box-shadow:0 8px 40px rgba(107,79,255,0.3);">Saved ✓</div>
+
+<style>
+  #adminToast.show { transform:translateX(-50%) translateY(0); }
+  .admin-tab-btn.active { color:white !important; border-bottom-color:#6b4fff !important; }
+  .admin-tab-btn:hover { color:rgba(255,255,255,0.8) !important; }
+  .admin-product-row { display:flex;align-items:center;gap:16px;background:#0d0a1a;border:1px solid rgba(107,79,255,0.15);padding:16px;transition:border-color 0.2s; }
+  .admin-product-row:hover { border-color:rgba(107,79,255,0.4); }
+  .apr-thumb { width:64px;height:48px;background:#08060f;flex-shrink:0;overflow:hidden; }
+  .apr-info { flex:1; }
+  .apr-name { font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px; }
+  .apr-meta { font-family:'Space Mono',monospace;font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;margin-top:2px; }
+  .apr-actions { display:flex;gap:8px; }
+  .admin-btn { background:transparent;border:1px solid rgba(107,79,255,0.4);color:#9b6dff;padding:6px 16px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s; }
+  .admin-btn:hover { background:rgba(107,79,255,0.15); }
+  .admin-btn.danger { border-color:rgba(255,45,120,0.4);color:#ff2d78; }
+  .admin-btn.danger:hover { background:rgba(255,45,120,0.1); }
+  .admin-field { display:flex;flex-direction:column;gap:6px; }
+  .admin-field label { font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4); }
+  .admin-field input, .admin-field textarea, .admin-field select { background:#08060f;border:1px solid rgba(107,79,255,0.25);color:white;padding:10px 14px;font-family:'Space Mono',monospace;font-size:12px;outline:none;width:100%;transition:border-color 0.2s; }
+  .admin-field input:focus, .admin-field textarea:focus, .admin-field select:focus { border-color:rgba(107,79,255,0.7); }
+  .admin-field select option { background:#0d0a1a; }
+  .admin-field textarea { resize:vertical; }
+</style>
+</body>
+</html>
